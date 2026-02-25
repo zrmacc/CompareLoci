@@ -1,19 +1,30 @@
-#' Overlap Indices
+#' Overlap indices between two sets of loci
 #'
-#' Identifies which loci from \code{left} overlap with which
-#' loci from \code{right}.
+#' Returns the index pairs of loci that overlap: each row corresponds to one
+#' overlapping pair (one locus from \code{left}, one from \code{right}).
+#' Uses \code{\link[GenomicRanges]{findOverlaps}} from the \pkg{GenomicRanges}
+#' package; any overlap (including abutting) is counted.
 #'
-#' @param left Data.frame containing the first set of loci.
-#' @param right Data.frame containing the second set of loci.
-#' @param left_chr_name Name of column containing chromosome.
-#' @param left_start_name Name of column containing locus start position.
-#' @param left_end_name Name of column containing locus end position.
-#' @param right_chr_name Name of column containing chromosome.
-#' @param right_start_name Name of column containing locus start position.
-#' @param right_end_name Name of column containing locus end position.
-#' @return Data.frame.
-#' @export 
-
+#' @param left Data frame containing the first set of loci (chromosome and
+#'   start/end columns).
+#' @param right Data frame containing the second set of loci.
+#' @param left_chr_name Name of the chromosome column in \code{left}.
+#' @param left_start_name Name of the start position column in \code{left}.
+#' @param left_end_name Name of the end position column in \code{left}.
+#' @param right_chr_name Name of the chromosome column in \code{right}.
+#' @param right_start_name Name of the start position column in \code{right}.
+#' @param right_end_name Name of the end position column in \code{right}.
+#' @return A data frame with columns \code{left_idx} (row index in \code{left})
+#'   and \code{right_idx} (row index in \code{right}). One row per overlapping
+#'   pair; a locus may appear in multiple rows if it overlaps several others.
+#' @seealso \code{\link{FindOverlaps}} for a table keyed by left locus;
+#'   \code{\link{CalcOverlapStats}} for summary counts; \code{\link{DF2GR}} for
+#'   the data-frame-to-GRanges conversion used internally.
+#' @export
+#' @examples
+#' left <- data.frame(chr = c(1, 1), start = c(1, 100), end = c(50, 150))
+#' right <- data.frame(chr = c(1, 1), start = c(25, 120), end = c(30, 130))
+#' OverlapIndices(left, right)
 OverlapIndices <- function(
     left,
     right,
@@ -35,24 +46,35 @@ OverlapIndices <- function(
 # -----------------------------------------------------------------------------
 
 
-#' Find Overlaps
+#' Find overlaps with one row per left locus
 #'
-#' Identifies which loci in \code{left} overlap with which loci in \code{right}.
-#' Note this function is asymmetric; \code{FindOverlaps(left, right)} will
-#' generally differ from \code{FindOverlaps(right, left)}.
+#' For each locus in \code{left}, reports whether it overlaps any locus in
+#' \code{right} and, if so, the coordinates of one overlapping right locus.
+#' When a left locus overlaps multiple right loci, it appears in multiple rows.
+#' The result is asymmetric: \code{FindOverlaps(left, right)} is keyed by
+#' \code{left}; \code{FindOverlaps(right, left)} is keyed by \code{right}.
 #'
-#' @param left Data.frame containing the first set of loci.
-#' @param right Data.frame containing the second set of loci.
-#' @param left_chr_name Name of column containing chromosome.
-#' @param left_start_name Name of column containing locus start position.
-#' @param left_end_name Name of column containing locus end position.
-#' @param right_chr_name Name of column containing chromosome.
-#' @param right_start_name Name of column containing locus start position.
-#' @param right_end_name Name of column containing locus end position.
-#' @return Data.frame. 
+#' @param left Data frame containing the first set of loci.
+#' @param right Data frame containing the second set of loci.
+#' @param left_chr_name Name of the chromosome column in \code{left}.
+#' @param left_start_name Name of the start position column in \code{left}.
+#' @param left_end_name Name of the end position column in \code{left}.
+#' @param right_chr_name Name of the chromosome column in \code{right}.
+#' @param right_start_name Name of the start position column in \code{right}.
+#' @param right_end_name Name of the end position column in \code{right}.
+#' @return A data frame with one row per (left locus, overlapping right locus)
+#'   pair. Columns include \code{left_idx}, \code{left_chr}, \code{left_start},
+#'   \code{left_end}, \code{right_idx}, \code{right_chr}, \code{right_start},
+#'   \code{right_end}, and \code{any_overlaps}. Left loci with no overlap have
+#'   \code{NA} in the right columns and \code{any_overlaps = FALSE}.
+#' @seealso \code{\link{OverlapIndices}} for index pairs only;
+#'   \code{\link{CalcOverlapStats}} for an \code{\linkS4class{overlap}} object.
 #' @importFrom dplyr all_of "%>%"
-#' @export 
-
+#' @export
+#' @examples
+#' left <- data.frame(chr = c(1, 1), start = c(1, 100), end = c(50, 150))
+#' right <- data.frame(chr = c(1, 1), start = c(25, 120), end = c(30, 130))
+#' FindOverlaps(left, right)
 FindOverlaps <- function(
     left,
     right,
@@ -63,8 +85,8 @@ FindOverlaps <- function(
     right_start_name = "start",
     right_end_name = "end"
 ) {
-  if (!methods::is(left, "data.frame") & !methods::is(right, "data.frame")) {
-    stop("Inputs should be data frames.")
+  if (!methods::is(left, "data.frame") || !methods::is(right, "data.frame")) {
+    stop("'left' and 'right' must be data frames.")
   }
   
   # Rename chr, start, end.
@@ -114,25 +136,36 @@ FindOverlaps <- function(
 # -----------------------------------------------------------------------------
 
 
-#' Calculate Overlap Statistics
+#' Calculate overlap statistics
 #'
-#' Calculates overlap statistics comparing loci on the \code{left} with loci on
-#' the \code{right}. Note this function is asymmetric;
-#' \code{CalcOverlapStats(left, right)} will generally differ from
-#' \code{CalcOverlapStats(right, left)}.
-#' 
-#' @param left Data.frame containing the first set of loci.
-#' @param right Data.frame containing the second set of loci.
-#' @param left_chr_name Name of column containing chromosome.
-#' @param left_start_name Name of column containing locus start position.
-#' @param left_end_name Name of column containing locus end position.
-#' @param right_chr_name Name of column containing chromosome.
-#' @param right_start_name Name of column containing locus start position.
-#' @param right_end_name Name of column containing locus end position.
-#' @return Data.frame.
+#' Builds an \code{\linkS4class{overlap}} object summarizing how many loci in
+#' \code{left} overlap at least one locus in \code{right}, and how many loci in
+#' \code{right} are overlapped by at least one in \code{left}. The object also
+#' stores the full overlap table and the input locus tables (with standardized
+#' column names). Use \code{show()} or \code{print()} to display the summary.
+#'
+#' @param left Data frame containing the first set of loci.
+#' @param right Data frame containing the second set of loci.
+#' @param left_chr_name Name of the chromosome column in \code{left}.
+#' @param left_start_name Name of the start position column in \code{left}.
+#' @param left_end_name Name of the end position column in \code{left}.
+#' @param right_chr_name Name of the chromosome column in \code{right}.
+#' @param right_start_name Name of the start position column in \code{right}.
+#' @param right_end_name Name of the end position column in \code{right}.
+#' @return An S4 object of class \code{\linkS4class{overlap}} with slots
+#'   \code{left}, \code{right}, \code{overlaps}, \code{left_overlapping},
+#'   \code{right_overlapped}, \code{n_left}, \code{n_right}.
+#' @seealso \code{\linkS4class{overlap}} for slot details; \code{\link{FindOverlaps}};
+#'   \code{\link{OverlapIndices}}.
 #' @importFrom dplyr all_of "%>%"
-#' @export 
-
+#' @export
+#' @examples
+#' left <- data.frame(chr = c(1, 1), start = c(1, 100), end = c(50, 150))
+#' right <- data.frame(chr = c(1, 1), start = c(25, 120), end = c(30, 130))
+#' stats <- CalcOverlapStats(left, right)
+#' show(stats)
+#' stats@left_overlapping
+#' stats@right_overlapped
 CalcOverlapStats <- function(
     left,
     right,
@@ -179,5 +212,5 @@ CalcOverlapStats <- function(
     n_left = n_left,
     n_right = n_right
   )
-  
+  return(out)
 }

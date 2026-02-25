@@ -33,7 +33,7 @@ CalcOverlapStats(
 \item{right_end_name}{Name of column containing locus end position.}
 }
 \value{
-Data.frame.
+An S4 object of class \code{\linkS4class{overlap}}.
 }
 \description{
 Calculates overlap statistics comparing loci on the \code{left} with loci on

@@ -1,13 +1,25 @@
-#' Convert from Data Frame to Genomic Ranges
+#' Convert a data frame to a GRanges object
 #'
-#' @param data Data.frame.
-#' @param chr_name Name of column containing chromosome.
-#' @param start_name Name of column containing locus start position.
-#' @param end_name Name of column containing locus end position.
-#' @return GenomicRages object.
+#' Builds a \code{\link[GenomicRanges]{GRanges}} object from a data frame with
+#' chromosome and start/end columns. All other columns are preserved as
+#' metadata (\code{mcols}). Useful for using \pkg{GenomicRanges} utilities
+#' (e.g. \code{findOverlaps}, \code{reduce}) on table-based locus data.
+#'
+#' @param data A data frame with at least chromosome and start/end columns.
+#' @param chr_name Name of the column containing chromosome (or sequence) IDs.
+#' @param start_name Name of the column containing the start coordinate (1-based).
+#' @param end_name Name of the column containing the end coordinate (inclusive).
+#' @return A \code{\link[GenomicRanges]{GRanges}} object. \code{mcols} contain
+#'   any columns from \code{data} other than the three coordinate columns.
+#' @seealso \code{\link{GR2DF}} for the reverse conversion; \code{\link{OverlapIndices}}
+#'   uses \code{DF2GR} internally.
 #' @importFrom dplyr all_of "%>%"
 #' @export
-
+#' @examples
+#' df <- data.frame(chr = c(1, 2), start = c(100, 200), end = c(150, 250), score = 1:2)
+#' gr <- DF2GR(df)
+#' gr
+#' GenomicRanges::mcols(gr)
 DF2GR <- function(
   data,
   chr_name = "chr",
@@ -22,9 +34,9 @@ DF2GR <- function(
   # Rename.
   data <- data %>%
     dplyr::rename(
-      chr = all_of({{ chr_name }}),
-      start = all_of({{ start_name }}),
-      end = all_of({{ end_name }})
+      chr = all_of(chr_name),
+      start = all_of(start_name),
+      end = all_of(end_name)
     )
 
   # GRanges object.
@@ -50,20 +62,32 @@ DF2GR <- function(
 }
 
 
-#' Convert from Genomic Ranges to Data Frame
+#' Convert a GRanges object to a data frame
 #'
-#' Reverses the action of \code{\link{DF2GR}}.
+#' Converts a \code{\link[GenomicRanges]{GRanges}} object to a data frame with
+#' configurable column names for sequence, start, and end. The \code{width} and
+#' \code{strand} columns from \code{as.data.frame(gr)} are dropped; all
+#' metadata columns (\code{mcols}) are kept.
 #'
-#' @param gr Genomic Ranges object.
-#' @param chr_name Name of column containing chromosome.
-#' @param start_name Name of column containing locus start position.
-#' @param end_name Name of column containing locus end position.
-#' @return Data.frame
+#' @param gr A \code{\link[GenomicRanges]{GRanges}} object.
+#' @param chr_name Name to use for the sequence/chromosome column (default
+#'   \code{"chr"}).
+#' @param start_name Name to use for the start coordinate column (default
+#'   \code{"start"}).
+#' @param end_name Name to use for the end coordinate column (default
+#'   \code{"end"}).
+#' @return A data frame with columns \code{chr_name}, \code{start_name},
+#'   \code{end_name}, plus any metadata columns. \code{seqnames} is converted
+#'   to a factor (or character, depending on \code{as.data.frame}).
+#' @seealso \code{\link{DF2GR}} for the reverse conversion.
 #' @importFrom dplyr "%>%"
 #' @importFrom methods is
 #' @importFrom rlang ":="
 #' @export
-
+#' @examples
+#' gr <- GenomicRanges::GRanges(c("1", "2"), IRanges::IRanges(c(1, 10), c(5, 20)))
+#' GR2DF(gr)
+#' GR2DF(gr, chr_name = "seq", start_name = "from", end_name = "to")
 GR2DF <- function(
   gr,
   chr_name = "chr",

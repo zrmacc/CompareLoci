@@ -7,8 +7,10 @@ Authors@R:
            role = c("aut", "cre"),
            email = "zmccaw@alumni.harvard.edu",
            comment = c(ORCID = "0000-0002-2006-9828"))
-Description: Functions for locus overlap analysis.
-Depends: R (>= 3.4.0)
+Description: Compare two sets of loci and compute overlap statistics using
+    GenomicRanges. Supports data frames with configurable chromosome and
+    coordinate column names.
+Depends: R (>= 4.0.0)
 License: GPL-3
 Encoding: UTF-8
 biocViews:
@@ -21,7 +23,7 @@ Imports:
   S4Vectors,
   stats,
   tidyr
-RoxygenNote: 7.1.2
+RoxygenNote: 7.3.3
 Suggests: 
   testthat (>= 3.0.0),
   withr

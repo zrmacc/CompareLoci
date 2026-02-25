@@ -33,7 +33,10 @@ FindOverlaps(
 \item{right_end_name}{Name of column containing locus end position.}
 }
 \value{
-Data.frame.
+A data frame with one row per left locus; columns include
+  \code{left_idx}, \code{left_chr}, \code{left_start}, \code{left_end},
+  \code{right_idx}, \code{right_chr}, \code{right_start}, \code{right_end},
+  and \code{any_overlaps}.
 }
 \description{
 Identifies which loci in \code{left} overlap with which loci in \code{right}.

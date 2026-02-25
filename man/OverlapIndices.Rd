@@ -33,7 +33,7 @@ OverlapIndices(
 \item{right_end_name}{Name of column containing locus end position.}
 }
 \value{
-Data.frame.
+A data frame with columns \code{left_idx} and \code{right_idx}.
 }
 \description{
 Identifies which loci from \code{left} overlap with which

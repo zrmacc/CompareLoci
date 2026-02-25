@@ -16,7 +16,7 @@ GR2DF(gr, chr_name = "chr", start_name = "start", end_name = "end")
 \item{end_name}{Name of column containing locus end position.}
 }
 \value{
-Data.frame
+A data frame with coordinate columns as specified.
 }
 \description{
 Reverses the action of \code{\link{DF2GR}}.

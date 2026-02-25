@@ -1,28 +1,32 @@
-# Compare Loci
+# CompareLoci
 
-Zachary McCaw <br>
-Updated: 2022-03-02
-
-
-
-### Description
-
-Simple application of the [GRanges](https://bioconductor.org/packages/devel/bioc/vignettes/GenomicRanges/inst/doc/GenomicRangesIntroduction.html) package to compare two sets of loci.
+Compare two sets of genomic loci (e.g. peaks, regions, SNPs) and compute overlap statistics. Loci are represented as data frames with chromosome and start/end coordinates; the package uses [GenomicRanges](https://bioconductor.org/packages/GenomicRanges/) for interval overlap detection.
 
 ## Installation
 
 
-```r
-devtools::install_github(repo = "zrmacc/CompareLoci")
+``` r
+devtools::install_github("zrmacc/CompareLoci")
 ```
+
+## Main functions
+
+| Function | Description |
+|----------|-------------|
+| `OverlapIndices(left, right)` | Index pairs `(left_idx, right_idx)` for each overlapping pair. |
+| `FindOverlaps(left, right)` | One row per left locus (or per overlap); columns include coordinates and `any_overlaps`. |
+| `CalcOverlapStats(left, right)` | An `overlap` object with counts, indices, and the full overlap table. |
+| `DF2GR(data)` | Convert a data frame (chr, start, end + metadata) to a `GRanges` object. |
+| `GR2DF(gr)` | Convert a `GRanges` object to a data frame (configurable column names). |
+
+Chromosome and coordinate column names are configurable. See `?CompareLoci` or the function help pages for details.
 
 ## Example
 
 
-```r
+``` r
 library(CompareLoci)
 
-# Sets of loci to compare. 
 left <- data.frame(
   chr = c(1, 1, 1),
   start = c(1, 200, 400),
@@ -35,34 +39,25 @@ right <- data.frame(
   end = c(25, 75, 180, 450)
 )
 
-# Overlap statistics.
 overlap_stats <- CalcOverlapStats(left, right)
 show(overlap_stats)
 ```
 
 ```
 ## Loci on the left overlapping at least 1 locus on the right:
-## [1] "2 of 3 (66.7%)"
-## 
+##   2 of 3 (66.7%)
 ## 
 ## Loci on the right overlapped by at least 1 locus on the left:
-## [1] "3 of 4 (75%)"
+##   3 of 4 (75%)
 ```
 
-```r
-# Loci on the left overlapping at least 1 locus on the right:
-show(overlap_stats@left_overlapping)
+
+``` r
+overlap_stats@left_overlapping
+overlap_stats@right_overlapped
 ```
 
 ```
 ## [1] 1 3
-```
-
-```r
-# Loci on the right overlapping at least 1:
-show(overlap_stats@right_overlapped)
-```
-
-```
 ## [1] 1 2 4
 ```

@@ -16,7 +16,7 @@ DF2GR(data, chr_name = "chr", start_name = "start", end_name = "end")
 \item{end_name}{Name of column containing locus end position.}
 }
 \value{
-GenomicRages object.
+A \code{\link[GenomicRanges]{GRanges}} object.
 }
 \description{
 Convert from Data Frame to Genomic Ranges

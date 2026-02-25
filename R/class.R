@@ -1,14 +1,23 @@
-#' Overlap class
+#' S4 class for overlap statistics
 #'
-#' @slot left Input loci on the left.
-#' @slot right Input loci on the right.
-#' @slot overlaps Results of \code{FindOverlaps(left, right)}.
-#' @slot left_overlapping Unique loci on the left overlapping at least 1 locus
-#'   on the right.
-#' @slot right_overlapped Unique loci on the right overlapped by at least 1
-#'   locus on the left.
-#' @slot n_left Number of input loci on the left.
-#' @slot n_right Number of input loci on the right.
+#' Returned by \code{\link{CalcOverlapStats}}. Stores the input locus tables,
+#' the full overlap table from \code{\link{FindOverlaps}}, and summary indices
+#' and counts.
+#'
+#' @slot left Data frame of left loci (with standardized \code{chr}, \code{start},
+#'   \code{end} column names).
+#' @slot right Data frame of right loci (standardized column names).
+#' @slot overlaps Data frame returned by \code{FindOverlaps(left, right)}:
+#'   one row per left locus (or per left-right pair when a left locus has
+#'   multiple overlaps), with \code{any_overlaps} and right-locus columns.
+#' @slot left_overlapping Integer vector of row indices in \code{left} that
+#'   overlap at least one locus in \code{right}.
+#' @slot right_overlapped Integer vector of row indices in \code{right} that
+#'   are overlapped by at least one locus in \code{left}.
+#' @slot n_left Number of rows in \code{left}.
+#' @slot n_right Number of rows in \code{right}.
+#' @seealso \code{\link{CalcOverlapStats}}, \code{\link{FindOverlaps}},
+#'   \code{\link{print.overlap}}.
 #' @exportClass overlap
 
 setClass(
@@ -34,20 +43,17 @@ setClass(
 #' @export
 
 print.overlap <- function(x, ...) {
-
-  cat("Loci on the left overlapping at least 1 locus on the right:\n")
   n_left_overlapping <- length(x@left_overlapping)
   n_left <- x@n_left
-  pct <- signif(n_left_overlapping / n_left * 100, digits = 3)
-  print(paste0(n_left_overlapping, " of ", n_left, " (", pct, "%)"))
-  cat("\n\n")
+  pct_left <- signif(n_left_overlapping / n_left * 100, digits = 3)
+  cat("Loci on the left overlapping at least 1 locus on the right:\n")
+  cat("  ", n_left_overlapping, " of ", n_left, " (", pct_left, "%)\n\n", sep = "")
 
-  cat("Loci on the right overlapped by at least 1 locus on the left:\n")
   n_right_overlapped <- length(x@right_overlapped)
   n_right <- x@n_right
-  pct <- signif(n_right_overlapped / n_right * 100, digits = 3)
-  print(paste0(n_right_overlapped, " of ", n_right, " (", pct, "%)"))
-  cat("\n\n")
+  pct_right <- signif(n_right_overlapped / n_right * 100, digits = 3)
+  cat("Loci on the right overlapped by at least 1 locus on the left:\n")
+  cat("  ", n_right_overlapped, " of ", n_right, " (", pct_right, "%)\n", sep = "")
 }
 
 
