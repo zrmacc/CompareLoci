@@ -1,6 +1,6 @@
 Package: CompareLoci
 Title: Compare Loci
-Version: 0.0.1
+Version: 0.0.2
 Authors@R: 
     person(given = "Zachary",
            family = "McCaw",
