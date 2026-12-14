@@ -40,6 +40,10 @@ DF2GR <- function(
     )
 
   # GRanges object.
+  valid <- function(x) is.numeric(x) && all(is.finite(x) & x >= 1 &
+    x == floor(x) & x <= .Machine$integer.max)
+  if (!valid(data$start) || !valid(data$end) || any(data$end < data$start))
+    stop("Expected positive integer coordinates with start <= end.")
   out <- GenomicRanges::GRanges(
     seqnames = S4Vectors::Rle(data$chr),
     ranges = IRanges::IRanges(
