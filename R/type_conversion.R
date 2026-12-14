@@ -32,14 +32,13 @@ DF2GR <- function(
   }
   
   # Rename.
-  data <- data %>%
-    dplyr::rename(
-      chr = all_of(chr_name),
-      start = all_of(start_name),
-      end = all_of(end_name)
+  cols <- c(chr_name, start_name, end_name)
+  if (!identical(cols, c("chr", "start", "end")) ||
+      !all(cols %in% names(data)) || anyDuplicated(names(data))) {
+    data <- data %>% dplyr::rename(
+      chr = all_of(chr_name), start = all_of(start_name), end = all_of(end_name)
     )
-
-  # GRanges object.
+  }
   valid <- function(x) is.numeric(x) && all(is.finite(x) & x >= 1 &
     x == floor(x) & x <= .Machine$integer.max)
   if (!valid(data$start) || !valid(data$end) || any(data$end < data$start))
@@ -58,8 +57,11 @@ DF2GR <- function(
     meta_data_columns,
     c("chr", "start", "end")
   )
-  meta_data <- data %>%
-    dplyr::select(all_of(meta_data_columns))
+  meta_data <- if (identical(class(data), "data.frame")) {
+    data[meta_data_columns]
+  } else {
+    data %>% dplyr::select(all_of(meta_data_columns))
+  }
   GenomicRanges::mcols(out) <- meta_data
   
   return(out)
